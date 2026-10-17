@@ -203,6 +203,7 @@ export * from './validate-opening-hours';
 export * from './business-notification-templates';
 export * from './phone';
 export * from './customer-plan-summary';
+export * from './web-origins';
 
 export function codeGenerator({
   length,
