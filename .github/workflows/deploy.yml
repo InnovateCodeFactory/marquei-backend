@@ -148,10 +148,20 @@ jobs:
       contains(fromJSON('["success","skipped"]'), needs.migrator.result) &&
       (needs.changes.outputs.deploy_any == 'true' || needs.changes.outputs.run_migrate == 'true')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - name: Instalar sshpass
-        run: sudo apt-get update && sudo apt-get install -y sshpass
+      - uses: actions/checkout@v4
 
+      - name: Instalar sshpass
+        run: |
+          for attempt in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq sshpass && exit 0
+            echo "apt falhou (tentativa $attempt); repetindo em 10s."; sleep 10
+          done
+          exit 1
+
+      # Retry so em falha de rede, falha na hora se a senha for recusada e confere os containers
+      # no fim. Detalhes e testes: .github/scripts/vps-deploy.sh e vps-deploy.test.sh.
       - name: Migrar e subir na VPS
         env:
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
@@ -160,6 +170,4 @@ jobs:
           SERVICES: ${{ needs.changes.outputs.deploy_services }}
           RUN_MIGRATE: ${{ needs.changes.outputs.run_migrate }}
           MIGRATOR_TAG: ${{ needs.changes.outputs.migrator_build == 'true' && github.sha || 'latest' }}
-        run: |
-          sshpass -e ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_HOST" \
-            "cd /var/www/marquei/backend && git pull --ff-only && SERVICES='$SERVICES' RUN_MIGRATE='$RUN_MIGRATE' MIGRATOR_TAG='$MIGRATOR_TAG' bash run/prod-up.sh"
+        run: bash .github/scripts/vps-deploy.sh
