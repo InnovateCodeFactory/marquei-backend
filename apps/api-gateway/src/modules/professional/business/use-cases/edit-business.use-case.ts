@@ -67,6 +67,7 @@ export class EditBusinessUseCase {
     if ('complement' in dto) data.complement = dto.complement ?? null;
     if ('city' in dto) data.city = dto.city ?? null;
     if ('uf' in dto) data.uf = dto.uf ?? null;
+    if (dto.public_type) data.public_type = dto.public_type as any;
     if (typeof dto.latitude === 'number') data.latitude = dto.latitude;
     if (typeof dto.longitude === 'number') data.longitude = dto.longitude;
     if ('opening_hours' in dto) {

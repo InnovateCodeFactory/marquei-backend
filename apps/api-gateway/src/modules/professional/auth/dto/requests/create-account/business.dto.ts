@@ -8,6 +8,8 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Max,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { OpeningHourDto } from './opening-hour.dto';
@@ -25,9 +27,11 @@ export class BusinessDto {
   @IsOptional()
   business_category_custom: string;
 
+  // Opcional: o cadastro novo não pergunta o tipo de atendimento.
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
-  placeType: string;
+  placeType?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -58,11 +62,19 @@ export class BusinessDto {
   @IsNotEmpty()
   uf: string;
 
+  // Opcionais: se o app não enviar o par, o servidor geocodifica o endereço
+  // na criação da conta (apps antigos continuam enviando o pino escolhido).
+  @IsOptional()
   @IsNumber()
-  latitude: number;
+  @Min(-90)
+  @Max(90)
+  latitude?: number;
 
+  @IsOptional()
   @IsNumber()
-  longitude: number;
+  @Min(-180)
+  @Max(180)
+  longitude?: number;
 
   @IsArray()
   @ValidateNested({ each: true })

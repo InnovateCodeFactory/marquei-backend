@@ -24,9 +24,16 @@ export class ResponseHandlerService {
         .status(successStatus || 200)
         .json(new SuccessResponseDto({ data, message: successMessage }));
     } catch (error) {
+      // Código de erro estável (ex.: ADDRESS_NOT_FOUND) quando a exceção traz um;
+      // clientes antigos ignoram o campo extra.
+      const code =
+        typeof error?.response?.code === 'string'
+          ? error.response.code
+          : undefined;
       res.status(error.status || 500).json(
         new ErrorResponseDto({
           message: error.message || 'Internal server error',
+          ...(code && { code }),
         }),
       );
     }

@@ -37,6 +37,7 @@ export class GetBusinessDetailsUseCase {
         complement: true,
         city: true,
         uf: true,
+        public_type: true,
         logo: true,
         coverImage: true,
         slug: true,

@@ -1,6 +1,8 @@
 import { HashingService, ResponseHandlerService } from '@app/shared/services';
+import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { GeocodeAddressUseCase } from '../business/use-cases/geocode-address.use-case';
 import { CheckActiveSubscriptionUseCase } from '../plans/use-cases/check-active-subscription.use-case';
 import { AuthController } from './auth.controller';
 import {
@@ -20,6 +22,7 @@ import {
 } from './use-cases';
 
 @Module({
+  imports: [HttpModule],
   controllers: [AuthController],
   providers: [
     ResponseHandlerService,
@@ -41,6 +44,7 @@ import {
 
     // UseCases externos
     CheckActiveSubscriptionUseCase,
+    GeocodeAddressUseCase,
   ],
 })
 export class AuthModule {}

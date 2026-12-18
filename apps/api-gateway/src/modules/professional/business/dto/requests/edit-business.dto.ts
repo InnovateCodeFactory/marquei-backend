@@ -1,6 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsEmail, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { PUBLIC_TYPE_BUSINESS } from '@app/shared/enum';
 
 export class EditBusinessDto {
   @IsOptional()
@@ -70,6 +77,14 @@ export class EditBusinessDto {
   @IsString()
   @ApiPropertyOptional({ description: 'UF' })
   uf?: string | null;
+
+  @IsOptional()
+  @IsEnum(PUBLIC_TYPE_BUSINESS)
+  @ApiPropertyOptional({
+    description: 'Público atendido (FEMALE, MALE ou BOTH)',
+    enum: PUBLIC_TYPE_BUSINESS,
+  })
+  public_type?: PUBLIC_TYPE_BUSINESS;
 
   @IsOptional()
   @ApiPropertyOptional({ description: 'Opening hours JSON object' })
