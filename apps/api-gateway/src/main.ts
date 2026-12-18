@@ -41,7 +41,8 @@ async function bootstrap() {
 
   app.use(
     '/api/webhooks/stripe',
-    express.raw({ type: 'application/json' }), // necessário para verificar a assinatura
+    // Rota desativada (410). Mantido para a reativação, que precisa do corpo cru para a assinatura.
+    express.raw({ type: 'application/json' }),
   );
 
   const isProd = configService.get('NODE_ENV') === 'production';
