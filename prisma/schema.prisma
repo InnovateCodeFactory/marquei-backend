@@ -443,6 +443,7 @@ model Appointment {
   @@index([personId], name: "idx_appointment_person")
   @@index([professionalProfileId, start_at_utc], name: "idx_professional_start")
   @@index([professionalProfileId, end_at_utc], name: "idx_professional_end")
+  @@index([status, start_at_utc], name: "idx_appointment_status_start")
   @@index([personId, status, start_at_utc], name: "idx_appointment_person_status_start")
 }
 
