@@ -6,6 +6,7 @@ import {
   GetGeneralLinksUseCase,
   GetGeneralLinkByKeyUseCase,
   GetProfileDetailsUseCase,
+  GetProfileMenuUseCase,
   ReportBugUseCase,
   UploadProfilePictureUseCase,
 } from './use-cases';
@@ -15,6 +16,7 @@ import {
   providers: [
     UploadProfilePictureUseCase,
     GetProfileDetailsUseCase,
+    GetProfileMenuUseCase,
     EditProfileUseCase,
     ReportBugUseCase,
     EditPreferredContentUseCase,
