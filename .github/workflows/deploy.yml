@@ -162,4 +162,4 @@ jobs:
           MIGRATOR_TAG: ${{ needs.changes.outputs.migrator_build == 'true' && github.sha || 'latest' }}
         run: |
           sshpass -e ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_HOST" \
-            "cd /var/www/marquei/backend && git pull --ff-only && SERVICES='$SERVICES' RUN_MIGRATE='$RUN_MIGRATE' MIGRATOR_TAG='$MIGRATOR_TAG' sh run/prod-up.sh"
+            "cd /var/www/marquei/backend && git pull --ff-only && SERVICES='$SERVICES' RUN_MIGRATE='$RUN_MIGRATE' MIGRATOR_TAG='$MIGRATOR_TAG' bash run/prod-up.sh"
