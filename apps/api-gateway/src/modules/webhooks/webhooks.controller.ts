@@ -5,7 +5,6 @@ import { ResponseHandlerService } from '@app/shared/services';
 import {
   Body,
   Controller,
-  Get,
   GoneException,
   Logger,
   Post,
@@ -40,11 +39,6 @@ export class WebhooksController {
   @Post('stripe')
   handleStripeWebhook(): never {
     throw new GoneException('Stripe webhook is disabled');
-  }
-
-  @Get('stripe/success')
-  async handleStripeSuccess(@Res() res: Response) {
-    return res.redirect('exp://192.168.15.84:8081/--/success');
   }
 
   @Post('revenuecat')

@@ -44,6 +44,9 @@ const EXCLUDED_ENDPOINTS = [
   '/api/client/business/sections',
   '/api/client/business/section-items',
   '/api/webhooks/stripe',
+  // Corpo com id de usuário e dados de compra (webhook) ou coordenadas (feed): não grava em `Logs`.
+  '/api/webhooks/revenuecat',
+  '/api/client/business/home-feed',
   '/api/professional/auth/register-push-token',
   '/api/client/auth/refresh',
   '/api/professional/auth/refresh',

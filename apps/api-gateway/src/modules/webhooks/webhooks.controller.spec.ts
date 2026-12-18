@@ -77,12 +77,13 @@ describe('WebhooksController', () => {
     });
   });
 
-  it('todo POST do controller ou tem guard ou está desativado', () => {
+  it('toda rota do controller (qualquer método) ou tem guard ou está desativada, e a lista é fechada', () => {
     const proto = WebhooksController.prototype;
     const posts = Object.getOwnPropertyNames(proto).filter(
       (name) =>
         name !== 'constructor' &&
-        Reflect.getMetadata('method', proto[name as keyof typeof proto]) === 1,
+        Reflect.getMetadata('path', proto[name as keyof typeof proto]) !==
+          undefined,
     );
     expect(posts.sort()).toEqual([
       'handleRevenueCatWebhook',
