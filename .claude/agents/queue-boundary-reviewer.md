@@ -17,3 +17,10 @@ Para cada queue nova ou alterada no diff (`@RabbitSubscribe` em qualquer app —
 6. Producer novo (`RmqService.publishToQueue`) inclui `message_id` no payload quando o consumer depende de idempotência, e o call site trata o caso de publish falhar (o service hoje engole o erro).
 
 Reporte só achados concretos com arquivo:linha. Não repita o texto da skill, aplique-o ao diff real.
+7. `errorHandler` com nack sem requeue, ou rota para `<fila>.retry`. `catch` que engole é achado.
+8. Idempotência de consumer que envia (e-mail, push, WhatsApp) distingue `inflight` de `sent`: nunca dá ack em `inflight`.
+9. Handler de webhook sem autenticação antes de publicar, ou sem dedupe por id do evento do provedor (ver `.claude/skills/webhook-inbound-safety/SKILL.md`).
+10. Producer ligado a requisição HTTP sem timeout de publish: broker caído deixa a requisição pendurada.
+11. `@SkipThrottle` junto de `@IsPublic` sem autenticação forte.
+12. Aplicar DLQ a fila existente exige fila nova e drenagem: argumentos de fila não mudam depois de declarados.
+

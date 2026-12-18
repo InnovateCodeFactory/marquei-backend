@@ -1,10 +1,26 @@
 @AGENTS.md
+@.claude/rules/workflow.md
+@.claude/rules/architecture.md
+@.claude/rules/security.md
+@.claude/rules/webhooks-and-payments.md
+@.claude/rules/migrations.md
+@.claude/rules/testing-quality.md
+@.claude/rules/ops-deploy.md
+@.claude/rules/known-debt.md
 
 # CLAUDE.md — Marquei Backend (NestJS)
 
 > ⚠️ **Produção com clientes reais, dados reais, pagamento real (Stripe).** Este backend serve os apps `app` (profissional) e `client-app` (cliente final) hoje em produção. Qualquer regressão de API quebra os dois apps ao mesmo tempo. Migração de banco malfeita é irreversível em produção. Trate tudo aqui como produção-first.
 
 As regras obrigatórias de arquitetura/segurança/performance estão em [AGENTS.md](AGENTS.md) (importado acima) — leia antes de qualquer mudança. Este arquivo cobre stack, comandos, estrutura real do monorepo e regras rígidas adicionais.
+
+**Fluxo de trabalho:** contexto, plano, implementação, gates, revisão independente (`compact-reviewer` + `codex-reviewer` em paralelo) e só então commit. Passo a passo em `.claude/rules/workflow.md`.
+
+**Contrato de API, regra rígida:** os apps `app` e `client-app` estão em produção e nem todo usuário atualiza junto. Nunca mudar corpo de resposta ou request de endpoint existente; mudança de contrato vira **rota nova** no mesmo controller, e o app novo traz fallback para a antiga. Ver `.claude/rules/architecture.md`.
+
+**Dívida conhecida (leia antes de mexer em webhook, auth, deploy ou fila):** `.claude/rules/known-debt.md`. O webhook do RevenueCat autentica por guard (corrigido em `develop`, aguardando deploy e conferência do painel, D1); o do Stripe está desativado (D2).
+
+**Referência de processo:** o `gestao` (`/Users/ziegler/Documents/WRM/saas/gestao`) é a referência de regras, skills e padrões, nunca de domínio e nunca de código a copiar: ler, entender a regra e reescrever aqui. Não modificar o `gestao` a partir deste repo.
 
 ## Stack
 
@@ -24,6 +40,7 @@ apps/
   messaging/     # serviço de mensageria — porta 3001
   payment/       # serviço de pagamento — porta 3002
   scheduler/     # jobs/agendamento — porta 3003
+                 # (portas conforme docker-compose.prod.yml; o código de messaging e payment fixa 3002 e 3001 e ignora PORT, ver D15 em known-debt.md)
 libs/
   shared/        # @app/shared — DTOs, guards, services, enums, value-objects
                   # compartilhados entre os 4 apps
@@ -106,12 +123,14 @@ Testes: Jest (`testRegex: *.spec.ts`, roots em `apps/` e `libs/`), com `"maxWork
 | `marquei-backend` (skill) | Sempre — mapa rápido de navegação deste repo |
 | `prisma-schema-safety` (skill) | Antes de editar `prisma/schema.prisma` ou rodar `prisma format`/`migrate dev` — evita reformatação de whitespace poluindo o diff |
 | `rabbitmq-queue-contract` (skill) | Criar/alterar producer (`RmqService`) ou consumer (`@RabbitSubscribe`) entre os 4 apps — DLQ, idempotência e classificação de erro obrigatórias |
+| `webhook-inbound-safety` (skill) | Criar/alterar/revisar endpoint de webhook (Stripe, RevenueCat) ou o consumer do evento |
+| `stripe-billing-safety` (skill) | Tocar em `Payment`, `CustomerPlanSubscription`, assinatura Stripe, ponte RevenueCat |
+| `provider-contract-safety` (skill) | Integração com provedor externo (Stripe, Google Calendar, WhatsApp, Mapbox, SMTP) |
 | `queue-boundary-reviewer` (agent) | Revisar qualquer diff que mexa em fila RabbitMQ antes do merge |
 | `security-reviewer` (agent) | Revisar diff de auth, guard, webhook (Stripe/RevenueCat), ou rota que acesse recurso de outro `businessId`/`customerId` |
 | `test-writer` (agent) | Gerar teste real (Jest) pra use-case/endpoint com cobertura fraca |
 
 ## Ferramentas configuradas neste repo
 
-- **cocoindex-code** — índice semântico local do código (`.cocoindex_code/`, já gerado, cobre `apps/` + `libs/`). Refaça com `cocoindex-code index` após mudanças grandes.
-- **graphify** — grafo de conhecimento do repo (útil aqui pra mapear dependência entre os 4 apps e os módulos `professional`/`client`). Ainda não construído. Para gerar: `/graphify .` na raiz do projeto. Depois, consultar com `/graphify query "<pergunta>"` antes de explorar manualmente.
+- **codegraph** (`codegraph_explore`, índice em `.codegraph/`) é a ferramenta de busca e exploração de código, antes de grep/find. **Este repo ainda não tem índice**: não criar sozinho, pedir ao usuário para rodar `codegraph init`. `cocoindex-code` e `graphify` estão aposentados (decisão do usuário, 2026-11-29); `.cocoindex_code/` é resíduo.
 - **Skill local**: [`.claude/skills/marquei-backend/SKILL.md`](.claude/skills/marquei-backend/SKILL.md) — mapa rápido deste projeto.

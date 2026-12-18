@@ -18,3 +18,12 @@ Verifique, no diff:
 7. Endpoint novo que retorna listagem (agendamentos, clientes, avaliações) é paginado.
 
 Reporte só achados concretos com arquivo:linha e cenário de exploração. Não invente hipóteses sem base no código real.
+8. Token JWT: assinatura, expiração, `aud` e `iss` validados e algoritmo fixado; segredo do refresh distinto do access, sem default nem valor vazio. Token em query string só em handler `@Sse`.
+9. Autorização que falha aberta quando falta decorator; rota pública (`@IsPublic`) sem entrada em lista fechada coberta por teste.
+10. Throttle com `ttl` na unidade errada (`@nestjs/throttler` v6 mede em milissegundos) e uso de cabeçalho de IP forjável (`X-Client-IP`, `True-Client-IP`, `X-Real-IP`).
+11. Redação de log por chave exata e sensível a caixa; texto livre de erro e stack de axios passam por redação.
+12. Listagem pública ou de analytics sem teto de página e de intervalo; SSE sem teto de conexões; upload sem cota.
+13. Segredo com default em código ou `.allow('')` no schema de env; `sk_live_` aceito fora de produção.
+14. Endpoint público que dispara envio (OTP, reset) sem teto por IP e por destinatário.
+15. Pipeline: `sshpass`, `StrictHostKeyChecking=no`, imagem `:latest`, token de registry em arquivo versionado.
+

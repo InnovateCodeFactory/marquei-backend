@@ -138,6 +138,16 @@ O agente **NUNCA** deve:
 
 ---
 
+## 🌐 Webhooks, dinheiro e contrato
+
+- **Webhook nunca entra sem autenticação** (assinatura ou token validados antes de qualquer efeito) nem sem dedupe pelo id do evento. Ver `.claude/skills/webhook-inbound-safety/SKILL.md`.
+- Mudança de estado financeiro passa por um serviço único, em transação, idempotente (`.claude/skills/stripe-billing-safety/SKILL.md`).
+- Toda rota `@IsPublic` e `@SkipThrottle` precisa de justificativa e entrar numa lista fechada coberta por teste.
+- **Nunca alterar contrato de endpoint existente**: mudança vira rota nova, porque `app` e `client-app` estão em produção (`.claude/rules/architecture.md`).
+- Dependência de ORM em use-case: código **novo** segue use-case com porta (`abstract class`) e adaptador; código antigo não é refatorado em massa.
+
+---
+
 ## 🧭 Regra de Ouro
 
 > **O backend do Marquei deve ser seguro, previsível e escalável.**

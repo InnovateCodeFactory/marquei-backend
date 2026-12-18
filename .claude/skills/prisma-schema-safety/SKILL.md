@@ -18,3 +18,13 @@ description: Use antes de editar prisma/schema.prisma ou rodar prisma format/mig
 2. Se `prisma format` rodou (via `postinstall`, IDE, ou comando manual) e introduziu reformatação em models que você não tocou: extraia só seu bloco novo (`git show HEAD:prisma/schema.prisma` + splice manual) e reinsira no arquivo original pré-format.
 3. Rode `prisma migrate dev --name <nome>` só depois do diff estar limpo.
 4. Nunca rode `prisma migrate reset` ou `db push --force-reset` sem confirmação explícita — dados reais podem estar no banco local compartilhado, e o `DATABASE_URL`/`SHADOW_DATABASE_URL` deste repo podem apontar pra produção (ver seção "Banco de dados — regras rígidas" em `CLAUDE.md`).
+
+## Migration (regras completas em `.claude/rules/migrations.md`)
+
+1. `prisma migrate status` contra `marquei-dev` limpo antes de criar e antes de aplicar. Migration com `finished_at` nulo se resolve primeiro.
+2. Revisar o SQL gerado. Idempotente onde der (`IF [NOT] EXISTS`, `DO $$ ... EXCEPTION`). **Nunca editar migration já aplicada**; nunca duas migrations para o mesmo `DROP`.
+3. Expand e contract: não remover nem renomear coluna na versão em que o código ainda a lê (os dois apps móveis não sobem junto com o backend).
+4. Backfill de dados em script próprio, idempotente por `upsert`, fora da migration.
+5. Migration destrutiva: snapshot antes e confirmação do usuário.
+6. **Nunca `pnpm db:push`** (existe no `package.json`, mas o repo usa migrations) nem `migrate deploy` sem confirmação explícita e sem checar `DATABASE_URL`.
+
