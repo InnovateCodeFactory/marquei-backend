@@ -1,4 +1,8 @@
 import { EnvSchemaType } from '@app/shared/environment';
+import {
+  isAllowedWebOrigin,
+  parseAllowedWebOrigins,
+} from '@app/shared/utils/web-origins';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -12,41 +16,17 @@ async function bootstrap() {
   const configService = app.get(ConfigService<EnvSchemaType>);
   app.set('trust proxy', 'loopback');
   app.setGlobalPrefix('api');
-  const allowedOriginEntries = (
-    configService.get<string>('WEB_APP_ORIGINS') || ''
-  )
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-  const allowedOrigins = new Set<string>();
-  const allowedHosts = new Set<string>();
-
-  for (const entry of allowedOriginEntries) {
-    try {
-      const parsed = new URL(entry);
-      allowedOrigins.add(parsed.origin);
-      allowedHosts.add(parsed.host);
-      continue;
-    } catch {}
-
-    try {
-      const parsed = new URL(`https://${entry}`);
-      allowedOrigins.add(parsed.origin);
-      allowedHosts.add(parsed.host);
-    } catch {
-      allowedOrigins.add(entry);
-    }
-  }
+  const allowedWebOrigins = parseAllowedWebOrigins(
+    configService.get<string>('WEB_APP_ORIGINS'),
+  );
 
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      if (allowedOrigins.size === 0) return callback(null, true);
-      if (allowedOrigins.has(origin)) return callback(null, true);
-      try {
-        const originHost = new URL(origin).host;
-        if (allowedHosts.has(originHost)) return callback(null, true);
-      } catch {}
+      if (allowedWebOrigins.origins.size === 0) return callback(null, true);
+      if (isAllowedWebOrigin(origin, allowedWebOrigins)) {
+        return callback(null, true);
+      }
       return callback(new Error('Origin not allowed by CORS'), false);
     },
     credentials: true,
@@ -61,7 +41,8 @@ async function bootstrap() {
 
   app.use(
     '/api/webhooks/stripe',
-    express.raw({ type: 'application/json' }), // necessário para verificar a assinatura
+    // Rota desativada (410). Mantido para a reativação, que precisa do corpo cru para a assinatura.
+    express.raw({ type: 'application/json' }),
   );
 
   const isProd = configService.get('NODE_ENV') === 'production';

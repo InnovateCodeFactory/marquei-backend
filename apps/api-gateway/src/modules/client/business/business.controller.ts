@@ -17,6 +17,7 @@ import { Response } from 'express';
 import { FilterBusinessesDto } from './dto/requests/filter-businesses.dto';
 import { FindNearbyBusinessesDto } from './dto/requests/find-nearby-businesses.dto';
 import { FindRecommendedBusinessesDto } from './dto/requests/find-recommended-businesses.dto';
+import { GetHomeFeedDto } from './dto/requests/get-home-feed.dto';
 import { GetHomeSectionsDto } from './dto/requests/get-home-sections.dto';
 import { GetAvailableTimesForServiceAndProfessionalDto } from './dto/requests/get-available-times-for-service-and-professional.dto';
 import { GetBusinessBySlugDto } from './dto/requests/get-business-by-slug.dto';
@@ -30,6 +31,7 @@ import {
   FindNearbyBusinessesUseCase,
   FindRecommendedBusinessesUseCase,
   GetHomeSectionsUseCase,
+  GetHomeFeedUseCase,
   GetAvailableTimesForServiceAndProfessionalUseCase,
   GetBusinessBySlugUseCase,
   GetBusinessPortfolioUseCase,
@@ -48,6 +50,7 @@ export class BusinessController {
     private readonly findNearbyBusinessesUseCase: FindNearbyBusinessesUseCase,
     private readonly findRecommendedBusinessesUseCase: FindRecommendedBusinessesUseCase,
     private readonly getHomeSectionsUseCase: GetHomeSectionsUseCase,
+    private readonly getHomeFeedUseCase: GetHomeFeedUseCase,
     private readonly getBusinessBySlugUseCase: GetBusinessBySlugUseCase,
     private readonly getBusinessPortfolioUseCase: GetBusinessPortfolioUseCase,
     private readonly getBusinessOfferingsUseCase: GetBusinessOfferingsUseCase,
@@ -96,6 +99,25 @@ export class BusinessController {
   ) {
     return this.responseHandler.handle({
       method: () => this.getHomeSectionsUseCase.execute(body, req),
+      res,
+    });
+  }
+
+  /**
+   * Feed único da home (v2). Convive com `POST sections` (v1), que não muda:
+   * os apps em produção ainda consomem o v1.
+   */
+  @Post('home-feed')
+  @IsPublic()
+  @UseGuards(OptionalAuthGuard)
+  @ApiOperation({ summary: 'Get the single paginated home feed (v2)' })
+  async getHomeFeed(
+    @Body() body: GetHomeFeedDto,
+    @Req() req: AppRequest,
+    @Res() res: Response,
+  ) {
+    return this.responseHandler.handle({
+      method: () => this.getHomeFeedUseCase.execute(body, req),
       res,
     });
   }

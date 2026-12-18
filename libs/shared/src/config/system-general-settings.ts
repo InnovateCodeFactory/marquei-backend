@@ -23,6 +23,8 @@ export type SystemGeneralSettings = {
   default_image_avatar: string | null;
   maintenance_mode: boolean;
   maintenance_message: string | null;
+  /** Chaves de itens do menu de Perfil do client-app que ficam escondidos (ex.: "customer_plans"). */
+  client_profile_hidden_items: string[];
 };
 
 function parseGeneralConfig(): Partial<SystemGeneralSettings> {
@@ -54,6 +56,24 @@ function bool(v: unknown, fallback = false): boolean {
   return fallback;
 }
 
+/** Lista de textos: ignora o que não for texto e repetições, para um valor torto na config nunca derrubar o app. */
+export function strList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const items = v
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return Array.from(new Set(items));
+}
+
+/**
+ * Sem a chave na config, o menu de Perfil esconde Planos: o servidor nunca liga uma feature por esquecimento.
+ * Para mostrar, definir `client_profile_hidden_items: []` (ou a lista sem "customer_plans") no GENERAL_CONFIG.
+ */
+export const DEFAULT_CLIENT_PROFILE_HIDDEN_ITEMS: readonly string[] = [
+  'customer_plans',
+];
+
 export const systemGeneralSettings: Readonly<SystemGeneralSettings> =
   Object.freeze({
     contact_email: str(cfg.contact_email),
@@ -78,6 +98,10 @@ export const systemGeneralSettings: Readonly<SystemGeneralSettings> =
     default_image_avatar: str(cfg.default_image_avatar),
     maintenance_mode: bool(cfg.maintenance_mode, false),
     maintenance_message: str(cfg.maintenance_message),
+    client_profile_hidden_items:
+      cfg.client_profile_hidden_items === undefined
+        ? [...DEFAULT_CLIENT_PROFILE_HIDDEN_ITEMS]
+        : strList(cfg.client_profile_hidden_items),
   });
 
 export function getSystemSetting<K extends keyof SystemGeneralSettings>(

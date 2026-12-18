@@ -8,6 +8,7 @@ import {
   FindNearbyBusinessesUseCase,
   FindRecommendedBusinessesUseCase,
   GetHomeSectionsUseCase,
+  GetHomeFeedUseCase,
   GetAvailableTimesForServiceAndProfessionalUseCase,
   GetBusinessBySlugUseCase,
   GetBusinessOfferingsUseCase,
@@ -27,6 +28,7 @@ import {
     FindRecommendedBusinessesUseCase,
     FindBusinessesByStateUseCase,
     GetHomeSectionsUseCase,
+    GetHomeFeedUseCase,
     GetBusinessBySlugUseCase,
     GetBusinessOfferingsUseCase,
     GetBusinessPortfolioUseCase,
@@ -37,5 +39,6 @@ import {
     GetBusinessCategoriesUseCase,
     FilterBusinessesUseCase,
   ],
+  exports: [GetAvailableTimesForServiceAndProfessionalUseCase],
 })
 export class BusinessModule {}

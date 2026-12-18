@@ -28,6 +28,7 @@ import {
   GetGeneralLinkByKeyUseCase,
   GetGeneralLinksUseCase,
   GetProfileDetailsUseCase,
+  GetProfileMenuUseCase,
   ReportBugUseCase,
   UploadProfilePictureUseCase,
 } from './use-cases';
@@ -39,6 +40,7 @@ export class ProfileController {
     private readonly responseHandler: ResponseHandlerService,
     private readonly uploadProfilePictureUseCase: UploadProfilePictureUseCase,
     private readonly getProfileDetailsUseCase: GetProfileDetailsUseCase,
+    private readonly getProfileMenuUseCase: GetProfileMenuUseCase,
     private readonly editProfileUseCase: EditProfileUseCase,
     private readonly reportBugUseCase: ReportBugUseCase,
     private readonly editPreferredContentUseCase: EditPreferredContentUseCase,
@@ -76,6 +78,15 @@ export class ProfileController {
   async getProfileDetails(@Req() req: AppRequest, @Res() res: Response) {
     return await this.responseHandler.handle({
       method: () => this.getProfileDetailsUseCase.execute(req),
+      res,
+    });
+  }
+
+  @Get('menu')
+  @ApiOperation({ summary: 'Get profile menu items hidden by system config' })
+  async getProfileMenu(@Res() res: Response) {
+    return await this.responseHandler.handle({
+      method: () => this.getProfileMenuUseCase.execute(),
       res,
     });
   }
