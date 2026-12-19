@@ -70,6 +70,16 @@ export type EnvSchemaType = {
   WEB_COOKIE_DOMAIN: string;
   WEB_COOKIE_SAMESITE: string;
   TEST_BUSINESS_USER_WHITELIST: string;
+  // Login social (opcional: sem os valores o recurso fica desligado)
+  GOOGLE_LOGIN_IOS_CLIENT_ID?: string;
+  GOOGLE_LOGIN_WEB_CLIENT_ID?: string;
+  GOOGLE_LOGIN_WEB_CLIENT_SECRET?: string;
+  GOOGLE_LOGIN_ANDROID_REDIRECT_URI?: string;
+  GOOGLE_LOGIN_WEB_REDIRECT_URIS?: string;
+  APPLE_LOGIN_AUDIENCES?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_SIGNIN_KEY_ID?: string;
+  APPLE_SIGNIN_PRIVATE_KEY?: string;
 };
 
 export const envValidationSchema = Joi.object<EnvSchemaType>({
@@ -157,4 +167,16 @@ export const envValidationSchema = Joi.object<EnvSchemaType>({
     .valid('lax', 'strict', 'none')
     .default('lax'),
   TEST_BUSINESS_USER_WHITELIST: Joi.string().allow('').default(''),
+  // Login social: tudo opcional. A combinação é validada no boot por
+  // SocialConfigService (meia configuração derruba o boot, nada configurado
+  // deixa o recurso desligado).
+  GOOGLE_LOGIN_IOS_CLIENT_ID: Joi.string().allow(''),
+  GOOGLE_LOGIN_WEB_CLIENT_ID: Joi.string().allow(''),
+  GOOGLE_LOGIN_WEB_CLIENT_SECRET: Joi.string().allow(''),
+  GOOGLE_LOGIN_ANDROID_REDIRECT_URI: Joi.string().allow(''),
+  GOOGLE_LOGIN_WEB_REDIRECT_URIS: Joi.string().allow(''),
+  APPLE_LOGIN_AUDIENCES: Joi.string().allow(''),
+  APPLE_TEAM_ID: Joi.string().allow(''),
+  APPLE_SIGNIN_KEY_ID: Joi.string().allow(''),
+  APPLE_SIGNIN_PRIVATE_KEY: Joi.string().allow(''),
 });

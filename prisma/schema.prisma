@@ -62,6 +62,8 @@ model User {
   customerServicePlansUpdated       CustomerServicePlan[]        @relation("CustomerServicePlanUpdatedBy")
   customerPlanSubscriptionsSold     CustomerPlanSubscription[]   @relation("CustomerPlanSubscriptionSoldBy")
   recurringAppointmentSeriesCreated RecurringAppointmentSeries[] @relation("RecurringAppointmentSeriesCreatedBy")
+  identities                        UserIdentity[]
+  socialLinkChallenges              SocialLinkChallenge[]
 
   @@unique([email, user_type], name: "uq_user_email_type")
   @@index([email, user_type], name: "idx_user_email_user_type")
@@ -1642,4 +1644,42 @@ model WaitlistEvent {
   created_at      DateTime          @default(now())
 
   @@index([waitlistEntryId, created_at], name: "idx_waitlist_event_entry")
+}
+
+// Login social (Google e Apple). Uma identidade por provedor e por usuário.
+enum SocialProvider {
+  GOOGLE
+  APPLE
+}
+
+model UserIdentity {
+  id               String         @id @default(cuid())
+  userId           String
+  provider         SocialProvider
+  provider_subject String // `sub` do provedor, estável por conta
+  email            String? // e-mail informado pelo provedor no vínculo (minúsculas)
+  created_at       DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_subject], name: "uq_identity_provider_subject")
+  @@unique([userId, provider], name: "uq_identity_user_provider")
+}
+
+// Pedido de vínculo de uma conta social a uma conta de e-mail e senha já existente.
+// O id é o request_id do código enviado por e-mail (MailValidation).
+model SocialLinkChallenge {
+  id               String         @id @default(cuid())
+  userId           String
+  provider         SocialProvider
+  provider_subject String
+  email            String
+  expires_at       DateTime
+  used_at          DateTime?
+  created_at       DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], name: "idx_social_link_user")
+  @@index([expires_at], name: "idx_social_link_expires")
 }

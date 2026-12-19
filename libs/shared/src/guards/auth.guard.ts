@@ -103,6 +103,11 @@ export class AuthGuard implements CanActivate {
 
       if (!user) throw new NotFoundException('Usuário não encontrado');
 
+      // Conta excluída (anonimizada): o access token antigo não vale mais.
+      if (user.email?.endsWith('@deleted.invalid')) {
+        throw new UnauthorizedException('Conta excluída');
+      }
+
       // Popula request.user para CUSTOMER
       (request as any).user = {
         id: user.id,

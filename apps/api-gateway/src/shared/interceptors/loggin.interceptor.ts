@@ -34,6 +34,13 @@ const REDACT_KEYS = [
   'ssn',
   'socialSecurityNumber',
   'social_security_number',
+  // login social e exclusão de conta (chaves em minúsculas: a comparação usa toLowerCase)
+  'identity_token',
+  'code_verifier',
+  'authorization_code',
+  'challenge_id',
+  'link_challenge_id',
+  'nonce',
 ];
 
 const EXCLUDED_ENDPOINTS = [
@@ -49,6 +56,9 @@ const EXCLUDED_ENDPOINTS = [
   '/api/client/business/home-feed',
   '/api/professional/auth/register-push-token',
   '/api/client/auth/refresh',
+  // Corpo com prova do provedor (token com e-mail e id) e a própria exclusão de conta: não grava em `Logs`.
+  '/api/client/auth/social',
+  '/api/client/profile/account',
   '/api/professional/auth/refresh',
 ];
 
