@@ -1,5 +1,6 @@
 import { ResponseHandlerService } from '@app/shared/services';
 import { AppRequest } from '@app/shared/types/app-request';
+import { RequireCustomerPhoneGuard } from 'apps/api-gateway/src/shared/guards/require-customer-phone.guard';
 import {
   Body,
   Controller,
@@ -10,6 +11,7 @@ import {
   Query,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
@@ -38,6 +40,7 @@ export class WaitlistController {
   ) {}
 
   @Post()
+  @UseGuards(RequireCustomerPhoneGuard)
   @ApiOperation({ summary: 'Entrar na lista de espera de um dia lotado' })
   async join(
     @Res() res: Response,
@@ -80,6 +83,7 @@ export class WaitlistController {
   }
 
   @Post('offers/:id/accept')
+  @UseGuards(RequireCustomerPhoneGuard)
   @ApiOperation({ summary: 'Aceitar a vaga ofertada (vira agendamento)' })
   async accept(
     @Res() res: Response,

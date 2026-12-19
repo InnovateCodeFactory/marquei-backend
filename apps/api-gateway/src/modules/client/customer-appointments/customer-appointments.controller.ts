@@ -1,7 +1,17 @@
 import { CurrentUserDecorator } from '@app/shared/decorators/current-user.decorator';
 import { ResponseHandlerService } from '@app/shared/services';
+import { RequireCustomerPhoneGuard } from 'apps/api-gateway/src/shared/guards/require-customer-phone.guard';
 import { AppRequest, CurrentUser } from '@app/shared/types/app-request';
-import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { CancelCustomerAppointmentDto } from './dto/requests/cancel-appointment.dto';
@@ -35,6 +45,7 @@ export class CustomerAppointmentsController {
   ) {}
 
   @Post('create-appointment')
+  @UseGuards(RequireCustomerPhoneGuard)
   @ApiOperation({ summary: 'Create a new customer appointment' })
   async createAppointment(
     @Res() res: Response,
@@ -49,6 +60,7 @@ export class CustomerAppointmentsController {
   }
 
   @Post('create-recurring-appointment')
+  @UseGuards(RequireCustomerPhoneGuard)
   @ApiOperation({ summary: 'Create recurring appointments for the customer' })
   async createRecurringAppointment(
     @Res() res: Response,

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SocialModule } from './social/social.module';
 import { AuthController } from './auth.controller';
 import {
   CreateCustomerUseCase,
@@ -15,6 +16,7 @@ import { RegisterPushTokenUseCase } from './use-cases/register-push-token.use-ca
 import { RegisterGuestPushTokenUseCase } from './use-cases/register-guest-push-token.use-case';
 
 @Module({
+  imports: [SocialModule],
   controllers: [AuthController],
   providers: [
     CustomerFirstAccessUseCase,

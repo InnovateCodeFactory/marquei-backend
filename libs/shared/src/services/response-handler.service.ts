@@ -27,6 +27,10 @@ export class ResponseHandlerService {
       res.status(error.status || 500).json(
         new ErrorResponseDto({
           message: error.message || 'Internal server error',
+          // código estável opcional (ex.: PHONE_REQUIRED); só aparece quando existe
+          ...(typeof error.response?.code === 'string'
+            ? { code: error.response.code }
+            : {}),
         }),
       );
     }

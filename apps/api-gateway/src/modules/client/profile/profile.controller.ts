@@ -5,6 +5,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -21,6 +22,9 @@ import { EditPreferredContentDto } from './dto/requests/edit-preffered-content.d
 import { EditProfileDto } from './dto/requests/edit-profile.dto';
 import { GetGeneralLinkDto } from './dto/requests/get-general-link.dto';
 import { ReportBugDto } from './dto/requests/report-bug.dto';
+import { DeleteAccountDto } from './account-deletion/delete-account.dto';
+import { DeleteCustomerAccountUseCase } from './account-deletion/delete-customer-account.use-case';
+import { GetAccountSecurityUseCase } from './account-deletion/get-account-security.use-case';
 import { IsPublic } from '@app/shared/decorators/isPublic.decorator';
 import {
   EditPreferredContentUseCase,
@@ -46,6 +50,8 @@ export class ProfileController {
     private readonly editPreferredContentUseCase: EditPreferredContentUseCase,
     private readonly getGeneralLinksUseCase: GetGeneralLinksUseCase,
     private readonly getGeneralLinkByKeyUseCase: GetGeneralLinkByKeyUseCase,
+    private readonly deleteAccountUseCase: DeleteCustomerAccountUseCase,
+    private readonly getAccountSecurityUseCase: GetAccountSecurityUseCase,
   ) {}
 
   @Post('profile-image')
@@ -150,6 +156,51 @@ export class ProfileController {
   ) {
     return await this.responseHandler.handle({
       method: () => this.getGeneralLinkByKeyUseCase.execute(query),
+      res,
+    });
+  }
+
+  @Get('account/security')
+  @ApiOperation({ summary: 'Formas de confirmar a identidade para excluir a conta' })
+  async getAccountSecurity(
+    @Res() res: Response,
+    @CurrentUserDecorator() user: CurrentUser,
+  ) {
+    return await this.responseHandler.handle({
+      method: () => this.getAccountSecurityUseCase.execute(user),
+      res,
+    });
+  }
+
+  @Delete('account')
+  @ApiOperation({
+    summary: 'Excluir a conta (anonimiza os dados pessoais)',
+  })
+  async deleteAccount(
+    @Res() res: Response,
+    @Body() body: DeleteAccountDto,
+    @CurrentUserDecorator() user: CurrentUser,
+  ) {
+    const social = body.social;
+    return await this.responseHandler.handle({
+      method: () =>
+        this.deleteAccountUseCase.execute(
+          {
+            password: body.password,
+            social: social
+              ? {
+                  provider: social.provider,
+                  challengeId: social.challenge_id,
+                  state: social.state,
+                  code: social.code,
+                  codeVerifier: social.code_verifier,
+                  identityToken: social.identity_token,
+                  authorizationCode: social.authorization_code,
+                }
+              : undefined,
+          },
+          user,
+        ),
       res,
     });
   }

@@ -78,7 +78,8 @@ export class OptionalAuthGuard implements CanActivate {
       const user = await this.redisService.getCurrentUserCustomerFromRequest({
         userId,
       });
-      if (!user) return true;
+      // conta excluída (anonimizada) vale como anônimo
+      if (!user || user.email?.endsWith('@deleted.invalid')) return true;
 
       (request as any).user = {
         id: user.id,
